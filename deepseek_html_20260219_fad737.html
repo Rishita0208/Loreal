@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>L'ORÉAL NEUROSCENT · INTELLIGENCE LAYER</title>
+    <!-- Chart.js via CDN (only used in Sales View) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #F5F5F5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* glass card effect */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .screen {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* typography */
+        h1, h2, h3 {
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 8vw, 4rem);
+            background: linear-gradient(135deg, #F5F5F5 0%, #C6A75E 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .neon-accent {
+            color: #00F0FF;
+            text-shadow: 0 0 10px #00F0FF66;
+        }
+
+        .gold {
+            color: #C6A75E;
+        }
+
+        .soft-white {
+            color: #F5F5F5;
+        }
+
+        /* scan ring animation */
+        .scan-ring {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 30px #00F0FF;
+            margin: 30px auto;
+            position: relative;
+            animation: pulse 2.5s infinite ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scan-ring::after {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 1px solid rgba(198, 167, 94, 0.3);
+            animation: pulse-ring 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px #00F0FF; transform: scale(1); }
+            50% { box-shadow: 0 0 60px #00F0FF; transform: scale(1.05); }
+            100% { box-shadow: 0 0 20px #00F0FF; transform: scale(1); }
+        }
+
+        @keyframes pulse-ring {
+            0% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.4; transform: scale(1); }
+        }
+
+        /* buttons */
+        .luxe-btn {
+            background: transparent;
+            border: 1px solid #C6A75E;
+            color: #F5F5F5;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.1em;
+            font-weight: 400;
+            margin: 12px;
+            backdrop-filter: blur(4px);
+            min-width: 260px;
+        }
+
+        .luxe-btn:hover {
+            background: #C6A75E;
+            color: #000;
+            border-color: #C6A75E;
+            box-shadow: 0 0 30px #C6A75E80;
+        }
+
+        .btn-accent {
+            border-color: #00F0FF;
+        }
+        .btn-accent:hover {
+            background: #00F0FF;
+            color: #000;
+            border-color: #00F0FF;
+            box-shadow: 0 0 30px #00F0FF80;
+        }
+
+        .back-link {
+            color: #C6A75E;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 20px;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .back-link:hover {
+            border-bottom-color: #C6A75E;
+        }
+
+        /* grids */
+        .grid-2, .grid-3, .grid-auto {
+            display: grid;
+            gap: 20px;
+        }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 20px;
+            border-left: 2px solid #C6A75E;
+            backdrop-filter: blur(4px);
+        }
+
+        .stats-card {
+            background: rgba(0, 240, 255, 0.02);
+            border: 1px solid #00F0FF20;
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .chart-container {
+            background: rgba(0,0,0,0.6);
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        /* sales view specific density */
+        .sales-view .card p, .sales-view .stats-card p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .sales-view .small {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .percentage-bar {
+            height: 6px;
+            background: #333;
+            border-radius: 4px;
+            margin: 6px 0 10px;
+        }
+        .bar-fill {
+            height: 6px;
+            background: #C6A75E;
+            border-radius: 4px;
+            width: 0%;
+        }
+
+        /* customer view minimal */
+        .customer-view h2 {
+            font-weight: 300;
+            border-bottom: 1px solid #C6A75E40;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        .rec-card {
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        /* responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .luxe-btn { width: 100%; margin: 8px 0; }
+            .glass-panel { padding: 18px; }
+            .scan-ring { width: 140px; height: 140px; }
+            .scan-ring::after { width: 170px; height: 170px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+
+    <!-- ========== NEURAL SCAN INTERFACE ========== -->
+    <div id="scan-screen" class="screen">
+        <div class="glass-panel" style="text-align: center; max-width: 800px; margin: 0 auto;">
+            <div style="margin-bottom: 20px;">
+                <span style="font-size: 0.9rem; letter-spacing: 4px; color: #C6A75E;">L'ORÉAL</span>
+                <span style="font-size: 0.9rem; letter-spacing: 2px; color: #00F0FF; margin-left: 16px;">NEUROSCENT</span>
+            </div>
+            <div class="scan-ring">
+                <span style="font-size: 1.2rem; color: #00F0FF; text-transform: uppercase;">scan</span>
+            </div>
+            <h1>NEURAL SCAN<br>INTERFACE</h1>
+            <p style="color: #aaa; margin: 20px 0 40px;">biometric headset ready · subconscious emotional mapping</p>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
+                <button class="luxe-btn btn-accent" onclick="switchView('client')">ENTER CLIENT EXPERIENCE</button>
+                <button class="luxe-btn" onclick="switchView('sales')">ENTER SALES INTELLIGENCE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CLIENT EXPERIENCE VIEW ========== (minimal, aspirational) -->
+    <div id="client-view" class="screen customer-view hidden">
+        <div class="glass-panel">
+            <span class="back-link" onclick="switchView('scan')">← BACK TO SCAN</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <h2 style="color: #F5F5F5;">AI CURATED <span class="gold">EMOTIONAL SIGNATURE</span></h2>
+                <span style="color: #00F0FF;">⚡ live neuro-profile</span>
+            </div>
+            <div class="card" style="margin: 24px 0; border-left-color: #00F0FF;">
+                <p style="font-size: 2rem; font-weight: 200;" id="client-dominant-energy">High Clarity and Fresh Leadership</p>
+            </div>
+
+            <h3 style="margin: 40px 0 20px;">YOUR LUXE RECOMMENDATIONS</h3>
+            <div id="client-recommendations" class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(260px,1fr));">
+                <!-- filled by js -->
+            </div>
+
+            <div class="card" style="margin-top: 40px; background: rgba(198,167,94,0.05); border-left-color: #C6A75E;">
+                <p style="font-size: 1.4rem;">✨ <span id="client-gap-message">Expand Your Collection With A Daytime Signature.</span></p>
+            </div>
+            <p style="text-align: right; color: #aaa; margin-top: 30px;">L'ORÉAL NEUROSCENT · subconscious precision</p>
+        </div>
+    </div>
+
+    <!-- ========== SALES INTELLIGENCE VIEW ========== (dense, analytical) -->
+    <div id="sales-view" class="screen sales-view hidden">
+        <div class="glass-panel" style="border-left: 4px solid #C6A75E;">
+            <span class="back-link" onclick="switchView('scan')">← BACK TO SCAN</span>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="color: #C6A75E;">⚡ SALES INTELLIGENCE DASHBOARD</h2>
+                <span style="color: #00F0FF; font-size: 0.9rem;">L'ORÉAL NEUROSCENT</span>
+            </div>
+
+            <!-- grid layout for dense information -->
+            <div class="grid-2" style="margin-top: 24px;">
+                <!-- left column: Emotional Profile & Accord Rankings -->
+                <div>
+                    <div class="stats-card">
+                        <h3 class="gold" style="margin-bottom: 16px;">EMOTIONAL PROFILE</h3>
+                        <p><span class="soft-white">Dominant Energy:</span> <span id="sales-dominant-energy" class="neon-accent"></span></p>
+                        <p><span class="soft-white">Top Accord Reaction:</span> <span id="sales-top-accord"></span></p>
+                        <p><span class="soft-white">Secondary Accord:</span> <span id="sales-secondary-accord"></span></p>
+                        <p><span class="soft-white">Emotional Stability Score:</span> <span id="sales-emotional-stability"></span></p>
+                        <p><span class="soft-white">Impulse Probability:</span> <span id="sales-impulse"></span></p>
+                    </div>
+
+                    <div class="stats-card" style="margin-top: 20px;">
+                        <h3 class="gold">ACCORD RANKINGS (raw)</h3>
+                        <div id="accord-list"></div>
+                    </div>
+
+                    <!-- wardrobe gap analysis -->
+                    <div class="stats-card" style="margin-top: 20px;">
+                        <h3 class="gold">WARDROBE GAP INSIGHT</h3>
+                        <p id="sales-gap-insight"></p>
+                    </div>
+
+                    <!-- digital authentication tool -->
+                    <div class="stats-card" style="margin-top: 20px;">
+                        <h3 class="gold">DIGITAL AUTHENTICATION</h3>
+                        <input type="text" id="cert-id" placeholder="Enter certificate ID (e.g., LOR-2025-001)" style="width:100%; padding:12px; background:#111; border:1px solid #C6A75E; border-radius:40px; color:#F5F5F5; margin-bottom:12px;">
+                        <button onclick="verifyCertificate()" class="luxe-btn" style="padding:10px 20px; width:100%;">VERIFY</button>
+                        <p id="auth-result" style="margin-top:12px; font-size:0.9rem;"></p>
+                    </div>
+                </div>
+
+                <!-- right column: Perfect Match + Masterclass + Quest -->
+                <div>
+                    <div class="stats-card">
+                        <h3 class="gold">PERFECT MATCH ENGINE (TOP 3)</h3>
+                        <div id="sales-perfect-match" style="margin-top:12px;"></div>
+                    </div>
+
+                    <div class="stats-card" style="margin-top:20px;">
+                        <h3 class="gold">NOSE MASTERCLASS LIBRARY</h3>
+                        <div class="card" style="margin:10px 0;">📽️ The Architecture of Modern Citrus Leadership</div>
+                        <div class="card" style="margin:10px 0;">📽️ The Evolution of Oud in Contemporary Luxury</div>
+                        <div class="card" style="margin:10px 0;">📽️ Projection Science and Molecular Diffusion</div>
+                        <p style="margin-top:10px; color:#C6A75E;">TRIVIA CARDS</p>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <span class="card" style="padding:8px;">💡 Creation: 2021</span>
+                            <span class="card" style="padding:8px;">👃 Master: Anne Flipo</span>
+                            <span class="card" style="padding:8px;">📜 Inspiration: Mediterranean dawn</span>
+                        </div>
+                    </div>
+
+                    <!-- master's quest training -->
+                    <div class="stats-card" style="margin-top:20px;">
+                        <h3 class="gold">🏆 MASTER'S QUEST</h3>
+                        <p>Current Rank: <span class="neon-accent">Fragrance Strategist</span> · Trophies: 7 · Next: Olfactory Master</p>
+                        <div style="background:#222; height:8px; border-radius:10px; margin:10px 0;"><div style="width:70%; height:8px; background:#C6A75E; border-radius:10px;"></div></div>
+                        <p style="margin:16px 0 8px;">💬 Mini quiz: Which accord increases perceived projection in humid climates?</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="quiz-option" onclick="handleQuiz('citrus')" style="background:transparent; border:1px solid #00F0FF; padding:8px 18px; border-radius:40px; color:#F5F5F5;">Citrus</button>
+                            <button class="quiz-option" onclick="handleQuiz('oud')" style="background:transparent; border:1px solid #00F0FF; padding:8px 18px; border-radius:40px; color:#F5F5F5;">Oud</button>
+                            <button class="quiz-option" onclick="handleQuiz('gourmand')" style="background:transparent; border:1px solid #00F0FF; padding:8px 18px; border-radius:40px; color:#F5F5F5;">Gourmand</button>
+                        </div>
+                        <p id="quiz-feedback" style="margin-top:12px; font-size:0.9rem;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHART SECTION (Radar, Line, Bar) -->
+            <div style="margin-top: 40px;">
+                <h3 class="gold">NEURAL RESPONSE ANALYTICS</h3>
+                <div class="grid-3" style="margin-top: 20px;">
+                    <div class="chart-container"><canvas id="radarChart"></canvas></div>
+                    <div class="chart-container"><canvas id="lineChart"></canvas></div>
+                    <div class="chart-container"><canvas id="barChart"></canvas></div>
+                </div>
+            </div>
+            <p style="text-align:right; color:#444; margin-top:20px;">staff-only · data simulated</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== SIMULATED HEADSET DATA ==========
+        const headsetData = {
+            heart_rate: 84,
+            emotional_spike: 0.89,
+            citrus_response: 0.92,
+            oud_response: 0.81,
+            floral_response: 0.75,
+            fresh_response: 0.87,
+            woody_response: 0.78,
+            gourmand_response: 0.60,
+            skin_conductivity: 0.82
+        };
+
+        // derived accord percentages (rounded)
+        const accordPct = {
+            citrus: Math.round(headsetData.citrus_response * 100),
+            oud: Math.round(headsetData.oud_response * 100),
+            fresh: Math.round(headsetData.fresh_response * 100),
+            floral: Math.round(headsetData.floral_response * 100),
+            woody: Math.round(headsetData.woody_response * 100),
+            gourmand: Math.round(headsetData.gourmand_response * 100)
+        };
+
+        // emotional profile
+        const emotionalProfile = {
+            dominantEnergy: "High Clarity and Fresh Leadership",
+            topAccord: "Citrus",
+            secondaryAccord: "Fresh",
+            emotionalStability: 0.86,
+            impulseProbability: 0.78
+        };
+
+        // recommendations
+        const recommendations = [
+            { name: "L'ORÉAL CITRUS RADIANCE", narrative: "A burst of Mediterranean sunshine. Energizes the spirit with sparkling citrus. Ideal for dynamic leadership moments.", occasion: "Daytime sophistication", longevity: "8+ hours radiance", prestige: "Limited edition, Jean-Claude Ellena" },
+            { name: "L'ORÉAL OUD MYSTÈRE", narrative: "Deep, smoky oud wrapped in velvet rose. A statement of quiet power.", occasion: "Evening galas", longevity: "12+ hours sillage", prestige: "Handcrafted, rare Lao oud" },
+            { name: "L'ORÉAL FRESH LIBERTY", narrative: "Crisp green notes, aquatic clarity. Modern, clean, invigorating.", occasion: "Casual luxury", longevity: "6+ hours fresh aura", prestige: "Sustainable extraction, eco-flacon" }
+        ];
+
+        const wardrobeGap = "Client has strong evening dominance. Recommend high clarity daytime fragrance to balance collection.";
+        const customerGap = "Expand Your Collection With A Daytime Signature.";
+
+        // ========== RENDER CLIENT VIEW ==========
+        function renderClientView() {
+            document.getElementById('client-dominant-energy').innerText = emotionalProfile.dominantEnergy;
+            const recContainer = document.getElementById('client-recommendations');
+            recContainer.innerHTML = '';
+            recommendations.forEach(r => {
+                recContainer.innerHTML += `
+                    <div class="rec-card">
+                        <p style="font-size:1.3rem; color:#C6A75E;">${r.name}</p>
+                        <p style="margin:8px 0;">✨ ${r.narrative}</p>
+                        <p><span class="gold">occasion</span> ${r.occasion}</p>
+                        <p><span class="gold">longevity</span> ${r.longevity}</p>
+                        <p><span class="gold">prestige</span> ${r.prestige}</p>
+                    </div>
+                `;
+            });
+            document.getElementById('client-gap-message').innerText = customerGap;
+        }
+
+        // ========== RENDER SALES VIEW (static + dynamic) ==========
+        function renderSalesView() {
+            // emotional profile fields
+            document.getElementById('sales-dominant-energy').innerText = emotionalProfile.dominantEnergy;
+            document.getElementById('sales-top-accord').innerText = emotionalProfile.topAccord;
+            document.getElementById('sales-secondary-accord').innerText = emotionalProfile.secondaryAccord;
+            document.getElementById('sales-emotional-stability').innerText = emotionalProfile.emotionalStability;
+            document.getElementById('sales-impulse').innerText = emotionalProfile.impulseProbability;
+
+            // accord list with percentages
+            const accordDiv = document.getElementById('accord-list');
+            accordDiv.innerHTML = '';
+            const accords = ['citrus', 'oud', 'fresh', 'floral', 'woody', 'gourmand'];
+            accords.forEach(a => {
+                const pct = accordPct[a];
+                accordDiv.innerHTML += `
+                    <div style="margin:8px 0;">
+                        <span style="text-transform:capitalize;">${a}</span> <span style="float:right;">${pct}%</span>
+                        <div class="percentage-bar"><div class="bar-fill" style="width:${pct}%;"></div></div>
+                    </div>
+                `;
+            });
+
+            // wardrobe gap insight
+            document.getElementById('sales-gap-insight').innerText = wardrobeGap;
+
+            // perfect match engine
+            const matchDiv = document.getElementById('sales-perfect-match');
+            matchDiv.innerHTML = '';
+            recommendations.forEach((r, idx) => {
+                matchDiv.innerHTML += `
+                    <div class="card" style="margin-bottom:12px; padding:16px;">
+                        <strong>#${idx+1} ${r.name}</strong><br>
+                        <span class="small">${r.narrative}</span><br>
+                        <span class="gold">occasion:</span> ${r.occasion} · <span class="gold">longevity:</span> ${r.longevity}
+                    </div>
+                `;
+            });
+        }
+
+        // chart instances
+        let radarChart, lineChart, barChart;
+
+        function initSalesCharts() {
+            if (radarChart) radarChart.destroy();
+            if (lineChart) lineChart.destroy();
+            if (barChart) barChart.destroy();
+
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+
+            // radar
+            radarChart = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Citrus', 'Oud', 'Fresh', 'Floral', 'Woody', 'Gourmand'],
+                    datasets: [{
+                        label: 'accord response',
+                        data: [accordPct.citrus, accordPct.oud, accordPct.fresh, accordPct.floral, accordPct.woody, accordPct.gourmand],
+                        backgroundColor: 'rgba(0, 240, 255, 0.2)',
+                        borderColor: '#00F0FF',
+                        pointBackgroundColor: '#C6A75E',
+                        pointBorderColor: '#fff'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#F5F5F5' } } } }
+            });
+
+            // line (emotional spike over time)
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10'],
+                    datasets: [{
+                        label: 'emotional spike',
+                        data: [0.4,0.7,0.9,0.6,0.8,1.0,0.9,0.7,0.5,0.3],
+                        borderColor: '#C6A75E',
+                        backgroundColor: 'rgba(198,167,94,0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#F5F5F5' } } } }
+            });
+
+            // bar comparison
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Citrus','Oud','Fresh','Floral','Woody','Gourmand'],
+                    datasets: [{
+                        label: 'reaction %',
+                        data: [accordPct.citrus, accordPct.oud, accordPct.fresh, accordPct.floral, accordPct.woody, accordPct.gourmand],
+                        backgroundColor: '#C6A75E',
+                        borderColor: '#00F0FF',
+                        borderWidth: 1
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#F5F5F5' } } } }
+            });
+        }
+
+        // ========== VIEW SWITCHING ==========
+        window.switchView = function(view) {
+            document.getElementById('scan-screen').classList.add('hidden');
+            document.getElementById('client-view').classList.add('hidden');
+            document.getElementById('sales-view').classList.add('hidden');
+
+            if (view === 'client') {
+                document.getElementById('client-view').classList.remove('hidden');
+                renderClientView();
+            } else if (view === 'sales') {
+                document.getElementById('sales-view').classList.remove('hidden');
+                renderSalesView();
+                // charts need dom ready
+                setTimeout(() => initSalesCharts(), 50);
+            } else {
+                document.getElementById('scan-screen').classList.remove('hidden');
+            }
+        };
+
+        // ========== AUTHENTICATION SIMULATION ==========
+        window.verifyCertificate = function() {
+            const input = document.getElementById('cert-id').value.trim();
+            const resultEl = document.getElementById('auth-result');
+            if (input === 'LOR-2025-001' || input === 'LOR-2024-022' || input === 'NEURO-001') {
+                resultEl.innerHTML = '<span style="color:#00F0FF;">✓ Digital Certificate Verified · Ownership Confirmed · Luxury Authenticity Secured</span>';
+            } else {
+                resultEl.innerHTML = '<span style="color:#C6A75E;">✗ Verification Failed · Recommend In-Store Validation</span>';
+            }
+        };
+
+        // ========== QUIZ HANDLER ==========
+        window.handleQuiz = function(answer) {
+            const feedback = document.getElementById('quiz-feedback');
+            if (answer === 'citrus') {
+                feedback.innerHTML = '<span style="color:#00F0FF;">✓ Correct! Citrus increases perceived projection in humidity.</span>';
+            } else {
+                feedback.innerHTML = '<span style="color:#C6A75E;">✗ Not quite. Citrus is the correct answer.</span>';
+            }
+        };
+
+        // initial: scan screen visible
+        switchView('scan');
+    })();
+</script>
+</body>
+</html>
